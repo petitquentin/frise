@@ -31,7 +31,10 @@ frame over the picture. frise cuts what is inside into square (1080 × 1080) or 
    localhost).
 
 The output section sets the tile width (1080 px by default, the width Instagram
-displays) and the JPEG quality.
+displays) and the JPEG quality. Tick **Original resolution** to keep every source pixel
+instead: each image is then as large as the area it covers (up to 50 megapixels per
+image), for archiving or printing. Instagram scales them down itself when you post.
+Large images are cut a few at a time, which reads the file once per batch.
 
 ## Run it
 

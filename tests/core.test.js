@@ -164,6 +164,26 @@ test("outside the image is black, transparency composites over black", async () 
   assert.deepEqual(pixel(out, 4, 2, 0), [0, 0, 0]);
 });
 
+test("tiles rendered one at a time match the whole strip", async () => {
+  // what app.js does when the tiles are too large to render together
+  const { file } = rgbImage(90, 60, noise);
+  const source = await open(file);
+  const [cx, cy, angle, width, n, tw, th] = [45, 30, 0.37, 51, 3, 23, 23];
+  const strip = await render(source, { cx, cy, angle, width, outW: n * tw, outH: th });
+  for (let t = 0; t < n; t++) {
+    const lx = -width / 2 + ((t + 0.5) * width) / n;
+    const job = { cx: cx + lx * Math.cos(angle), cy: cy + lx * Math.sin(angle), angle, width: width / n, outW: tw, outH: th };
+    const tile = await render(source, job);
+    for (let j = 0; j < th; j++) {
+      for (let i = 0; i < tw; i++) {
+        const a = pixel(tile, tw, i, j);
+        const b = pixel(strip, n * tw, t * tw + i, j);
+        for (let c = 0; c < 3; c++) assert.ok(Math.abs(a[c] - b[c]) <= 1, `tile ${t} (${i}, ${j}): ${a} vs ${b}`);
+      }
+    }
+  }
+});
+
 test("box filter (preview) matches the mean", async () => {
   const { file } = rgbImage(8, 8, (x) => (x < 4 ? [0, 0, 0] : [255, 255, 255]));
   const source = await open(file);

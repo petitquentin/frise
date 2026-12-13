@@ -123,6 +123,19 @@ await sleep(100);
 console.log("tiny frame warnings:", await evaluate("document.getElementById('warnings').innerText"));
 await shot("6-tiny.png");
 
+// original resolution: the largest frame, tiles as large as what they cover
+await evaluate("(() => { const t = document.getElementById('tiles'); t.value = '3'; t.dispatchEvent(new Event('input')); const s = document.getElementById('shape'); s.value = '1'; s.dispatchEvent(new Event('change')); document.getElementById('angle').value = '0'; document.getElementById('angle').dispatchEvent(new Event('input')); document.getElementById('fit').click(); const o = document.getElementById('original'); o.checked = true; o.dispatchEvent(new Event('change')); })()");
+await sleep(100);
+console.log("original:", await evaluate("document.getElementById('stats').innerText.replace(/\\n/g, ' | ')"), "warnings:", await evaluate("document.getElementById('warnings').innerText"));
+const t2 = Date.now();
+await evaluate("document.getElementById('generate').click()");
+await waitFor("!document.getElementById('result').hidden || !document.getElementById('error').hidden", 300000);
+console.log(`original cut in ${((Date.now() - t2) / 1000).toFixed(1)} s; peak Chrome RSS ${(peak / 2 ** 20).toFixed(0)} MiB`);
+console.log("error:", await evaluate("document.getElementById('error').textContent"));
+await waitFor("[...document.querySelectorAll('#thumbs img')].every((i) => i.complete)");
+console.log("original tile sizes:", await evaluate("JSON.stringify([...document.querySelectorAll('#thumbs img')].map((i) => [i.naturalWidth, i.naturalHeight]))"));
+await shot("7-original.png");
+
 clearInterval(sampler);
 console.log("logs:", logs.length ? logs : "none");
 ws.close();

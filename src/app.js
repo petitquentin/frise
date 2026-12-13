@@ -8,6 +8,9 @@ const PREVIEW_SIZE = 2560; // longest side of the preview, in pixels
 const MAX_TILES = 20;
 const HANDLE = 28; // distance of the rotation handle from the frame, CSS pixels
 const HIT = 11; // grab radius of the handles, CSS pixels
+const MIN_TILE = 320; // narrowest tile, in pixels
+const MAX_ORIGINAL = 50e6; // largest tile at original resolution, in pixels
+const PASS_BUDGET = 32e6; // output pixels rendered in one pass over the file
 const rad = (deg) => (deg * Math.PI) / 180;
 const fmt = (n) => Math.round(n).toLocaleString();
 
@@ -89,12 +92,26 @@ const settings = {
   tileWidth: 1080,
   quality: 0.95,
   inside: true,
+  original: false, // tiles as large as the source pixels they cover, not tileWidth
 };
 
 // ---------------------------------------------------------------- frame geometry
 
 const tileHeight = () => Math.round(settings.tileWidth * settings.ratio);
 const frameHeight = (w = state.frame.w) => (w * tileHeight()) / (settings.tiles * settings.tileWidth);
+
+/**
+ * Size of the output tiles. The frame's shape always follows tileWidth and ratio; at
+ * original resolution, the tiles take the size of the source area they cover, within
+ * MAX_ORIGINAL pixels.
+ */
+function outputTile() {
+  if (!settings.original || !state.frame) return { tw: settings.tileWidth, th: tileHeight(), capped: false };
+  let tw = Math.max(MIN_TILE, Math.round(state.frame.w / settings.tiles));
+  const capped = tw * tw * settings.ratio > MAX_ORIGINAL;
+  if (capped) tw = Math.floor(Math.sqrt(MAX_ORIGINAL / settings.ratio));
+  return { tw, th: Math.round(tw * settings.ratio), capped };
+}
 
 function axes(angle = state.frame.angle) {
   const a = rad(angle);
@@ -413,8 +430,8 @@ function changed() {
 function updateStats() {
   const f = state.frame;
   const perTile = f.w / settings.tiles;
-  const scale = perTile / settings.tileWidth;
-  const th = tileHeight();
+  const { tw, th, capped } = outputTile();
+  const scale = perTile / tw;
   $("stats").innerHTML = "";
   const line = (label, value) => {
     const div = document.createElement("div");
@@ -425,13 +442,17 @@ function updateStats() {
     $("stats").append(div);
   };
   line("Each image covers", `${fmt(perTile)} × ${fmt(perTile * settings.ratio)} px of the original`);
-  line("Output", `${settings.tiles} × ${fmt(settings.tileWidth)} × ${fmt(th)} px, ${scale >= 1 ? `reduced ${scale.toFixed(2)}×` : `enlarged ${(1 / scale).toFixed(2)}×`}`);
+  const resize = Math.abs(scale - 1) < 0.005 ? "original resolution" : scale >= 1 ? `reduced ${scale.toFixed(2)}×` : `enlarged ${(1 / scale).toFixed(2)}×`;
+  line("Output", `${settings.tiles} × ${fmt(tw)} × ${fmt(th)} px, ${resize}`);
 
   const warnings = [];
-  if (perTile < settings.tileWidth - 0.5) {
+  if (perTile < tw - 0.5) {
     warnings.push(
-      `Each image covers only ${fmt(perTile)} px of the original, less than ${fmt(settings.tileWidth)}: it will be enlarged and look soft. Make the frame larger.`,
+      `Each image covers only ${fmt(perTile)} px of the original, less than ${fmt(tw)}: it will be enlarged and look soft. Make the frame larger.`,
     );
+  }
+  if (capped) {
+    warnings.push(`At original resolution each image would exceed ${MAX_ORIGINAL / 1e6} megapixels: it is reduced to ${fmt(tw)} × ${fmt(th)} px.`);
   }
   if (!isInside()) warnings.push("The frame goes past the edge of the image: that part will be black.");
   $("warnings").replaceChildren(
@@ -454,6 +475,8 @@ function readSettings({ keepHeight = false } = {}) {
   settings.tileWidth = Number.isFinite(width) ? Math.min(4096, Math.max(320, width)) : settings.tileWidth;
   settings.quality = Number($("quality").value);
   settings.inside = $("inside").checked;
+  settings.original = $("original").checked;
+  $("tile-width").disabled = settings.original;
   $("quality-value").textContent = Math.round(settings.quality * 100);
   // more images extend the strip sideways instead of shrinking it
   if (state.frame && keepHeight) state.frame.w = (old * settings.tiles * settings.tileWidth) / tileHeight();
@@ -469,6 +492,7 @@ $("tile-width").addEventListener("change", () => {
 });
 $("quality").addEventListener("input", () => readSettings());
 $("inside").addEventListener("change", () => readSettings());
+$("original").addEventListener("change", () => readSettings());
 
 for (const id of ["angle", "angle-range"]) {
   $(id).addEventListener("input", () => {
@@ -591,10 +615,10 @@ function dropResults() {
   $("result").hidden = true;
 }
 
-/** Copy tile i out of the strip as an ImageData. */
-function tileImage(pixels, outW, i) {
-  const tw = settings.tileWidth;
-  const th = tileHeight();
+/** Tile i of a strip of `count` tiles as an ImageData (a copy unless it is the only one). */
+function tileImage(pixels, count, i, tw, th) {
+  if (count === 1) return new ImageData(pixels, tw, th);
+  const outW = count * tw;
   const tile = new ImageData(tw, th);
   for (let y = 0; y < th; y++) {
     const from = (y * outW + i * tw) * 4;
@@ -606,10 +630,12 @@ function tileImage(pixels, outW, i) {
 async function cut() {
   if (!state.frame || state.busy) return;
   const f = state.frame;
-  const tw = settings.tileWidth;
-  const th = tileHeight();
+  const { tw, th } = outputTile();
   const n = settings.tiles;
-  const job = { cx: f.cx, cy: f.cy, angle: rad(f.angle), width: f.w, outW: n * tw, outH: th };
+  // Consecutive tiles are rendered together, as long as they fit in PASS_BUDGET: each
+  // pass reads the file again, but memory stays bounded however large the tiles are.
+  const perPass = Math.max(1, Math.min(n, Math.floor(PASS_BUDGET / (tw * th))));
+  const passes = Math.ceil(n / perPass);
   dropResults();
   showError("");
   setBusy(true);
@@ -618,20 +644,30 @@ async function cut() {
   $("progress-text").textContent = "Reading the image…";
   const engine = state.engine;
   try {
-    const pixels = await engine.render(job, (fraction) => {
-      $("progress-bar").value = fraction;
-      $("progress-text").textContent = `Reading the image… ${Math.round(fraction * 100)} %`;
-    });
-    $("progress-text").textContent = "Encoding…";
     const digits = n >= 10 ? 2 : 1;
     const canvas = new OffscreenCanvas(tw, th);
     const tileCtx = canvas.getContext("2d");
     const results = [];
-    for (let i = 0; i < n; i++) {
-      tileCtx.putImageData(tileImage(pixels, n * tw, i), 0, 0);
-      const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: settings.quality });
-      const name = `${baseName()}_${String(i + 1).padStart(digits, "0")}.jpg`;
-      results.push({ name, blob, url: URL.createObjectURL(blob) });
+    for (let pass = 0; pass < passes; pass++) {
+      const first = pass * perPass;
+      const count = Math.min(perPass, n - first);
+      // the strip of tiles first .. first + count - 1, centred along the frame's width
+      const centre = fromFrame(-f.w / 2 + ((first + count / 2) * f.w) / n, 0);
+      const job = { cx: centre.x, cy: centre.y, angle: rad(f.angle), width: (count * f.w) / n, outW: count * tw, outH: th };
+      const label = passes > 1 ? `Reading the image (${pass + 1}/${passes})…` : "Reading the image…";
+      $("progress-text").textContent = label;
+      let pixels = await engine.render(job, (fraction) => {
+        $("progress-bar").value = (pass + fraction) / passes;
+        $("progress-text").textContent = `${label} ${Math.round(fraction * 100)} %`;
+      });
+      $("progress-text").textContent = "Encoding…";
+      for (let i = 0; i < count; i++) {
+        tileCtx.putImageData(tileImage(pixels, count, i, tw, th), 0, 0);
+        const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: settings.quality });
+        const name = `${baseName()}_${String(first + i + 1).padStart(digits, "0")}.jpg`;
+        results.push({ name, blob, url: URL.createObjectURL(blob) });
+      }
+      pixels = null;
     }
     state.results = results;
     showResults();

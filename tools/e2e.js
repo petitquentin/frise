@@ -61,6 +61,7 @@ await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: out
 await send("Page.navigate", { url: "http://127.0.0.1:8080/" });
 await waitFor("document.readyState === 'complete'");
 await shot("0-empty.png");
+console.log("fonts:", await evaluate("document.fonts.ready.then(() => [...document.fonts].map((f) => f.family + ' ' + f.status).join(', '))"));
 const blocked = await evaluate("fetch('/index.html').then(() => 'sent', () => 'blocked')");
 console.log(`network from the page: ${blocked}`);
 if (blocked !== "blocked") process.exitCode = 1;

@@ -211,7 +211,7 @@ function draw() {
   ctx.rect(Math.min(view.ox, 0), Math.min(view.oy, 0), Math.max(iw, view.width) + Math.abs(view.ox), Math.max(ih, view.height) + Math.abs(view.oy));
   pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
   ctx.closePath();
-  ctx.fillStyle = "rgb(10 10 12 / 0.62)";
+  ctx.fillStyle = "rgb(11 13 18 / 0.66)";
   ctx.fill("evenodd");
 
   // seams between the tiles
@@ -230,7 +230,7 @@ function draw() {
   }
   ctx.setLineDash([]);
 
-  const color = isInside() ? "#ffffff" : "#f0b35a";
+  const color = isInside() ? "#ffffff" : "#f5c071";
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = color;
   outline();
@@ -247,13 +247,13 @@ function draw() {
   ctx.arc(knob.x, knob.y, 6, 0, 2 * Math.PI);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.strokeStyle = "#16171a";
+  ctx.strokeStyle = "#0b0d12";
   ctx.stroke();
 
   // corner handles
   for (const p of pts) {
     ctx.fillStyle = color;
-    ctx.strokeStyle = "#16171a";
+    ctx.strokeStyle = "#0b0d12";
     ctx.fillRect(p.x - 4.5, p.y - 4.5, 9, 9);
     ctx.strokeRect(p.x - 4.5, p.y - 4.5, 9, 9);
   }

@@ -52,7 +52,8 @@ The server only hands out the page's files. Nothing about your image goes back t
 - the page's Content-Security-Policy contains `connect-src 'none'` and
   `form-action 'none'`, so the browser itself refuses any request the page or its
   worker might try (fetch, XHR, WebSocket, form), even from buggy code;
-- there are no third-party scripts, fonts or analytics, and no dependencies at all.
+- there are no third-party scripts, fonts or analytics, and no dependencies at all: the
+  fonts (Instrument Sans, JetBrains Mono) are served with the page.
 
 To check it, open the developer tools, go to the Network tab, then open and cut an
 image. No request appears after the page has loaded.
@@ -95,4 +96,5 @@ node tools/serve.js & node tools/e2e.js /tmp/big.png /tmp/e2e   # headless Chrom
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The fonts in `src/fonts/` are under the SIL Open Font
+License (`OFL-*.txt` next to them).

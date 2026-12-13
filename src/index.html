@@ -8,109 +8,135 @@
          policy as an HTTP header (see deploy/) so it also covers the worker. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+      content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
     />
     <title>frise: seamless Instagram carousels from huge images</title>
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <meta name="description" content="Cut a very large image into a seamless Instagram carousel, entirely in your browser." />
+    <meta name="theme-color" content="#0b0d12" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="preload" href="fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <aside id="panel">
-      <header>
-        <h1>frise</h1>
-        <p class="tagline">Cut a large image into a seamless Instagram carousel.</p>
-        <p class="privacy">Your image never leaves this device: it is read and cut by your browser, offline.</p>
-      </header>
+    <header class="site-header">
+      <a class="brand" href="https://www.qpetit.com/" target="_blank" rel="noopener">qpetit.com</a>
+      <nav aria-label="Site">
+        <ul class="nav">
+          <li><a href="https://www.qpetit.com/#research" target="_blank" rel="noopener">research</a></li>
+          <li><a href="https://www.qpetit.com/projects/" target="_blank" rel="noopener">projects</a></li>
+          <li><a href="https://photography.qpetit.com/" target="_blank" rel="noopener">photography</a></li>
+        </ul>
+      </nav>
+    </header>
 
-      <section>
-        <label class="file">
-          <input type="file" id="file" accept="image/png,image/*" />
-          <span id="file-button">Open an image…</span>
-        </label>
-        <p id="file-info" class="muted">or drop it on the right. PNG files of any size are streamed.</p>
-      </section>
+    <div class="app">
+      <aside id="panel">
+        <div class="intro">
+          <p class="role">image tool</p>
+          <h1>frise</h1>
+          <p class="lead">Cut a large image into a seamless Instagram carousel.</p>
+          <p class="privacy">Your image never leaves this device: your browser reads it and cuts it, offline.</p>
+        </div>
 
-      <fieldset id="controls" disabled>
-        <div class="row">
-          <label for="tiles">Images</label>
-          <input type="number" id="tiles" min="1" max="20" value="3" />
-        </div>
-        <div class="row">
-          <label for="shape">Shape</label>
-          <select id="shape">
-            <option value="1">Square, 1:1</option>
-            <option value="1.25">Portrait, 4:5</option>
-          </select>
-        </div>
-        <div class="row">
-          <label for="angle">Angle</label>
-          <input type="range" id="angle-range" min="-180" max="180" step="0.1" value="0" />
-          <input type="number" id="angle" min="-180" max="180" step="0.1" value="0" />
-          <span class="unit">°</span>
-        </div>
-        <div class="buttons">
-          <button type="button" id="fit" title="Largest frame at this angle, centred (F)">Fill</button>
-          <button type="button" id="center" title="Centre the frame (C)">Centre</button>
-          <button type="button" id="level" title="Back to 0° (0)">Level</button>
-        </div>
-        <label class="check"><input type="checkbox" id="inside" checked /> Keep the frame inside the image</label>
+        <section>
+          <label class="file">
+            <input type="file" id="file" accept="image/png,image/*" />
+            <span id="file-button">Open an image…</span>
+          </label>
+          <p id="file-info" class="muted">or drop it on the right. PNG files of any size are streamed.</p>
+        </section>
 
-        <div id="stats" class="stats"></div>
-        <div id="warnings"></div>
-
-        <details>
-          <summary>Output</summary>
+        <fieldset id="controls" disabled>
           <div class="row">
-            <label for="tile-width">Tile width</label>
-            <input type="number" id="tile-width" min="320" max="4096" step="1" value="1080" />
-            <span class="unit">px</span>
+            <label for="tiles">Images</label>
+            <input type="number" id="tiles" min="1" max="20" value="3" />
           </div>
           <div class="row">
-            <label for="quality">JPEG quality</label>
-            <input type="range" id="quality" min="0.7" max="1" step="0.01" value="0.95" />
-            <span id="quality-value" class="unit">95</span>
+            <label for="shape">Shape</label>
+            <select id="shape">
+              <option value="1">Square, 1:1</option>
+              <option value="1.25">Portrait, 4:5</option>
+            </select>
           </div>
+          <div class="row">
+            <label for="angle">Angle</label>
+            <input type="range" id="angle-range" min="-180" max="180" step="0.1" value="0" />
+            <input type="number" id="angle" min="-180" max="180" step="0.1" value="0" />
+            <span class="unit">°</span>
+          </div>
+          <div class="buttons">
+            <button type="button" id="fit" title="Largest frame at this angle, centred (F)">Fill</button>
+            <button type="button" id="center" title="Centre the frame (C)">Centre</button>
+            <button type="button" id="level" title="Back to 0° (0)">Level</button>
+          </div>
+          <label class="check"><input type="checkbox" id="inside" checked /> Keep the frame inside the image</label>
+
+          <div id="stats" class="stats"></div>
+          <div id="warnings"></div>
+
+          <details>
+            <summary>Output</summary>
+            <div class="row">
+              <label for="tile-width">Tile width</label>
+              <input type="number" id="tile-width" min="320" max="4096" step="1" value="1080" />
+              <span class="unit">px</span>
+            </div>
+            <div class="row">
+              <label for="quality">JPEG quality</label>
+              <input type="range" id="quality" min="0.7" max="1" step="0.01" value="0.95" />
+              <span id="quality-value" class="unit">95</span>
+            </div>
+          </details>
+
+          <button type="button" id="generate" class="primary">Cut</button>
+        </fieldset>
+
+        <section id="progress" hidden>
+          <progress id="progress-bar" max="1" value="0"></progress>
+          <div class="row">
+            <span id="progress-text"></span>
+            <button type="button" id="cancel" class="link">Cancel</button>
+          </div>
+        </section>
+
+        <section id="result" hidden>
+          <div id="thumbs"></div>
+          <button type="button" id="download" class="primary">Download</button>
+          <button type="button" id="save" hidden>Save to a folder…</button>
+          <p id="result-info" class="muted"></p>
+        </section>
+
+        <p id="error" class="error" hidden></p>
+
+        <details class="help">
+          <summary>Mouse and keyboard</summary>
+          <ul>
+            <li>Drag inside the frame to move it, a corner to resize it, the round handle to turn it (Shift: steps of 15°).</li>
+            <li>Wheel: smaller or larger frame.</li>
+            <li>Arrows: move (Shift: faster). + and −: size. [ and ]: turn by 0.5° (Shift: 5°).</li>
+            <li>F: fill, C: centre, 0: level, Enter: cut.</li>
+          </ul>
         </details>
 
-        <button type="button" id="generate" class="primary">Cut</button>
-      </fieldset>
+        <footer class="panel-footer">
+          <span>Quentin Petit</span>
+          <a href="https://www.qpetit.com/" target="_blank" rel="noopener">qpetit.com</a>
+          <a href="https://github.com/petitquentin/frise" target="_blank" rel="noopener">source</a>
+          <span>MIT</span>
+        </footer>
+      </aside>
 
-      <section id="progress" hidden>
-        <progress id="progress-bar" max="1" value="0"></progress>
-        <div class="row">
-          <span id="progress-text"></span>
-          <button type="button" id="cancel" class="link">Cancel</button>
+      <main id="stage">
+        <canvas id="view" tabindex="0" aria-label="Image and carousel frame"></canvas>
+        <div id="drop-hint">Drop an image here</div>
+        <div id="loading" hidden>
+          <p id="loading-text">Reading the image…</p>
+          <progress id="loading-bar" max="1" value="0"></progress>
         </div>
-      </section>
-
-      <section id="result" hidden>
-        <div id="thumbs"></div>
-        <button type="button" id="download" class="primary">Download</button>
-        <button type="button" id="save" hidden>Save to a folder…</button>
-        <p id="result-info" class="muted"></p>
-      </section>
-
-      <p id="error" class="error" hidden></p>
-
-      <details class="help">
-        <summary>Mouse and keyboard</summary>
-        <ul>
-          <li>Drag inside the frame to move it, a corner to resize it, the round handle to turn it (Shift: steps of 15°).</li>
-          <li>Wheel: smaller or larger frame.</li>
-          <li>Arrows: move (Shift: faster). + and −: size. [ and ]: turn by 0.5° (Shift: 5°).</li>
-          <li>F: fill, C: centre, 0: level, Enter: cut.</li>
-        </ul>
-      </details>
-    </aside>
-
-    <main id="stage">
-      <canvas id="view" tabindex="0" aria-label="Image and carousel frame"></canvas>
-      <div id="drop-hint">Drop an image here</div>
-      <div id="loading" hidden>
-        <p id="loading-text">Reading the image…</p>
-        <progress id="loading-bar" max="1" value="0"></progress>
-      </div>
-    </main>
+      </main>
+    </div>
   </body>
 </html>

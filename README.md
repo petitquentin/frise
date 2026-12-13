@@ -2,6 +2,8 @@
 
 Cut a very large image into a seamless Instagram carousel, in the browser.
 
+**Use it at [frise.qpetit.com](https://frise.qpetit.com/).**
+
 Open an image, choose how many posts the carousel has, then move, resize and turn the
 frame over the picture. frise cuts what is inside into square (1080 × 1080) or portrait
 (1080 × 1350) images that follow each other when you swipe.

@@ -509,7 +509,7 @@ async function open(file) {
   Object.assign(state, { file, info: null, preview: null, frame: null });
   setBusy(true);
   draw();
-  $("drop-hint").hidden = true;
+  $("welcome").hidden = true;
   $("file-button").textContent = file.name;
   $("file-info").textContent = `${(file.size / 2 ** 20).toFixed(1)} MB`;
   const engine = (state.engine = new Engine(file));
@@ -539,7 +539,7 @@ async function open(file) {
   } catch (err) {
     if (err instanceof Cancelled || state.engine !== engine) return;
     showError(`Cannot open ${file.name}: ${err.message}`);
-    $("drop-hint").hidden = false;
+    $("welcome").hidden = false;
   } finally {
     if (state.engine === engine) {
       $("loading").hidden = true;

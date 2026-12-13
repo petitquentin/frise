@@ -8,17 +8,73 @@
          policy as an HTTP header (see deploy/) so it also covers the worker. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+      content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
     />
-    <title>frise: seamless Instagram carousels from huge images</title>
-    <meta name="description" content="Cut a very large image into a seamless Instagram carousel, entirely in your browser." />
+    <title>frise · Seamless Instagram carousel maker for large images</title>
+    <meta
+      name="description"
+      content="Split a large image into a seamless, swipeable Instagram carousel of square or 4:5 posts. Free, and it runs in your browser: your image is never uploaded."
+    />
+    <meta name="author" content="Quentin Petit" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://frise.qpetit.com/" />
     <meta name="theme-color" content="#0b0d12" />
+    <meta name="color-scheme" content="dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="frise" />
+    <meta property="og:url" content="https://frise.qpetit.com/" />
+    <meta property="og:title" content="frise · Seamless Instagram carousels from large images" />
+    <meta
+      property="og:description"
+      content="Cut a huge image into a seamless, swipeable Instagram carousel, right in your browser. Nothing is uploaded."
+    />
+    <meta property="og:image" content="https://frise.qpetit.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="frise: a wide image cut into three Instagram posts that line up seamlessly" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="frise · Seamless Instagram carousels from large images" />
+    <meta
+      name="twitter:description"
+      content="Cut a huge image into a seamless, swipeable Instagram carousel, right in your browser. Nothing is uploaded."
+    />
+    <meta name="twitter:image" content="https://frise.qpetit.com/og-image.png" />
+
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.json" />
     <link rel="preload" href="fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
+    <!-- Structured data (a data block, not executed: the policy does not apply to it) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "frise",
+        "url": "https://frise.qpetit.com/",
+        "description": "Split a large image into a seamless, swipeable Instagram carousel of square or 4:5 posts, in the browser. The image is never uploaded.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript. Best in Chrome, Edge or Firefox.",
+        "image": "https://frise.qpetit.com/og-image.png",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "featureList": [
+          "Seamless Instagram carousels of 1 to 20 posts",
+          "Square 1:1 and portrait 4:5 posts at 1080 px",
+          "Move, resize and rotate the frame",
+          "Streams PNG images of hundreds of megapixels",
+          "Runs entirely in the browser: no upload"
+        ],
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/petitquentin/frise",
+        "author": { "@type": "Person", "name": "Quentin Petit", "url": "https://www.qpetit.com/" }
+      }
+    </script>
   </head>
   <body>
     <header class="site-header">
@@ -46,7 +102,7 @@
             <input type="file" id="file" accept="image/png,image/*" />
             <span id="file-button">Open an image…</span>
           </label>
-          <p id="file-info" class="muted">or drop it on the right. PNG files of any size are streamed.</p>
+          <p id="file-info" class="muted">or drop it on the page. PNG files of any size are streamed.</p>
         </section>
 
         <fieldset id="controls" disabled>
@@ -131,7 +187,42 @@
 
       <main id="stage">
         <canvas id="view" tabindex="0" aria-label="Image and carousel frame"></canvas>
-        <div id="drop-hint">Drop an image here</div>
+        <article id="welcome">
+          <h2>Turn one large image into a seamless Instagram carousel</h2>
+          <p class="welcome-lead">
+            Instagram shows a carousel one post at a time. frise cuts a wide frame of your image into 2 to 20
+            square or portrait posts that line up exactly, so the picture flows on as people swipe.
+          </p>
+          <noscript><p class="warning">frise runs in your browser and needs JavaScript.</p></noscript>
+          <div class="welcome-open">
+            <label for="file" class="button primary">Open an image…</label>
+            <span>or drop it anywhere on this page</span>
+          </div>
+          <ol class="steps">
+            <li><strong>Open</strong> a PNG, JPEG or WebP image. Even very large PNG files open in seconds.</li>
+            <li><strong>Frame</strong> it: choose the number of posts, then move, resize and rotate the frame.</li>
+            <li><strong>Cut</strong> it into 1080 × 1080 or 1080 × 1350 JPEG files, numbered in posting order.</li>
+          </ol>
+          <div class="features">
+            <section>
+              <h3>Private</h3>
+              <p>Nothing is uploaded. Your browser reads and cuts the image, and the page is not even allowed to make network requests.</p>
+            </section>
+            <section>
+              <h3>Huge images</h3>
+              <p>PNG files are streamed, never loaded whole: a 20000 × 16000 image (320 megapixels) works on a laptop with 8 GB of memory.</p>
+            </section>
+            <section>
+              <h3>Sharp</h3>
+              <p>Resampled in linear light with anti-aliasing. frise warns you when the frame is too small for full-resolution posts.</p>
+            </section>
+          </div>
+          <p class="welcome-meta">
+            Free and open source (MIT) ·
+            <a href="https://github.com/petitquentin/frise" target="_blank" rel="noopener">source on GitHub</a>
+          </p>
+        </article>
+        <div id="drop-hint" hidden>Drop the image to open it</div>
         <div id="loading" hidden>
           <p id="loading-text">Reading the image…</p>
           <progress id="loading-bar" max="1" value="0"></progress>

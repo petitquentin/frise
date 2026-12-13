@@ -1,5 +1,5 @@
 /* frise: the qpetit.com look (dark, Instrument Sans + JetBrains Mono, lavender accent),
-   laid out as an app: site header, then a side panel and the image stage. */
+   laid out as an app: a side panel and the image stage. */
 
 @font-face {
   font-family: "Instrument Sans";
@@ -88,46 +88,6 @@ select:focus-visible {
 
 [hidden] {
   display: none !important;
-}
-
-/* Site header, as on qpetit.com ---------------------------------------- */
-
-.site-header {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--line);
-}
-
-.brand {
-  font-family: var(--mono);
-  font-size: 14px;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--mono);
-  font-size: 13px;
-}
-
-.nav a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.nav a:hover {
-  color: var(--accent);
 }
 
 /* App ------------------------------------------------------------------ */

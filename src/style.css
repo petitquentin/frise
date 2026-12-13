@@ -1,0 +1,335 @@
+:root {
+  color-scheme: dark;
+  --bg: #16171a;
+  --panel: #1f2125;
+  --line: #34373d;
+  --text: #e7e8ea;
+  --muted: #9a9ea6;
+  --accent: #6ea8fe;
+  --warn: #f0b35a;
+  --error: #ff8a80;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#panel {
+  width: 320px;
+  flex: none;
+  overflow-y: auto;
+  padding: 18px 18px 24px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+}
+
+header p {
+  margin: 4px 0 0;
+}
+
+.tagline {
+  color: var(--muted);
+}
+
+.privacy {
+  font-size: 12px;
+  color: var(--muted);
+  border-left: 2px solid var(--accent);
+  padding-left: 8px;
+  margin-top: 10px !important;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+fieldset:disabled {
+  opacity: 0.45;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row > label {
+  width: 86px;
+  flex: none;
+  color: var(--muted);
+}
+
+.row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.unit {
+  color: var(--muted);
+  min-width: 1.5em;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input[type="number"],
+select {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+input[type="number"] {
+  width: 72px;
+}
+
+select {
+  flex: 1;
+}
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+button {
+  background: #2b2e34;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0d1726;
+  font-weight: 600;
+  padding: 8px 12px;
+}
+
+button.link {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  padding: 0;
+  margin-left: auto;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.buttons button {
+  flex: 1;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.file input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.file span {
+  display: block;
+  text-align: center;
+  padding: 10px;
+  border: 1px dashed var(--muted);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.file:hover span,
+.file input:focus-visible + span {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stats {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.warning {
+  font-size: 12px;
+  color: var(--warn);
+  border-left: 2px solid var(--warn);
+  padding-left: 8px;
+  margin: 0 0 6px;
+}
+
+.error {
+  color: var(--error);
+  margin: 0;
+}
+
+details summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+details[open] summary {
+  margin-bottom: 8px;
+}
+
+.help ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+#progress .row,
+#result {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#result[hidden],
+#progress[hidden],
+[hidden] {
+  display: none !important;
+}
+
+#thumbs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+}
+
+#thumbs a {
+  flex: 1 1 0;
+  min-width: 40px;
+}
+
+#thumbs img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+#stage {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+#drop-hint,
+#loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+#drop-hint {
+  font-size: 18px;
+  margin: 24px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+}
+
+#stage.dragging #drop-hint {
+  display: flex !important;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgb(22 23 26 / 0.8);
+}
+
+#loading {
+  background: rgb(22 23 26 / 0.6);
+}
+
+#loading progress {
+  width: 260px;
+}

@@ -1,0 +1,11 @@
+{
+  "name": "frise",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cut a very large image into a seamless Instagram carousel, entirely in the browser",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "node tools/serve.js"
+  }
+}

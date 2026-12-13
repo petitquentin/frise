@@ -1,0 +1,28 @@
+# frise on a Raspberry Pi (or any machine) with Caddy: https://caddyserver.com
+#
+#   sudo apt install caddy
+#   sudo mkdir -p /srv/frise && sudo cp -r src/* /srv/frise/
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#
+# The server only hands out the page's files: images are opened and cut in the
+# browser, and the Content-Security-Policy below forbids the page and its worker to
+# send anything anywhere, whatever the code does.
+#
+# Plain HTTP on the local network works. Over HTTPS, Chrome and Edge can also save the
+# images straight into a folder ("Save to a folder…"); without it, you get a zip.
+# For HTTPS, replace ":8080" with your hostname and either uncomment "tls internal"
+# (then trust Caddy's local root certificate on your devices) or put the Pi on
+# Tailscale and run `tailscale serve --bg 8080`.
+
+:8080 {
+	# tls internal
+	root * /srv/frise
+	file_server
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		Cross-Origin-Opener-Policy "same-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+}

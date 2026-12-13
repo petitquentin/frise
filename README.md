@@ -92,3 +92,7 @@ node tools/make-big-png.js /tmp/big.png 20000 16000 8   # a large test image
 node tools/bench.js /tmp/big.png                 # time and memory, without a browser
 node tools/serve.js & node tools/e2e.js /tmp/big.png /tmp/e2e   # headless Chrome
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).

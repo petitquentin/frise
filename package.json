@@ -2,6 +2,7 @@
   "name": "frise",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Cut a very large image into a seamless Instagram carousel, entirely in the browser",
   "type": "module",
   "scripts": {
